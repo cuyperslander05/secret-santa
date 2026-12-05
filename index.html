@@ -155,12 +155,10 @@
 
     <div id="formStep">
       <p class="zin">
-        Ik ben <input id="me" list="lijstIk" autocomplete="off" placeholder="naam" aria-label="Jouw naam">
-        en ik heb <input id="target" list="lijstTarget" autocomplete="off" placeholder="naam" aria-label="Wie je getrokken hebt">
+        Ik ben <input id="me" autocomplete="off" placeholder="naam" aria-label="Jouw naam">
+        en ik heb <input id="target" autocomplete="off" placeholder="naam" aria-label="Wie je getrokken hebt">
         getrokken.
       </p>
-      <datalist id="lijstIk"></datalist>
-      <datalist id="lijstTarget"></datalist>
       <button id="btnCheck">Klaar</button>
     </div>
 
@@ -174,7 +172,7 @@
 
     <div id="formMsg" class="melding"></div>
 
-    <div class="teller" id="statusText">even laden...</div>
+    <div class="melding fout" id="statusText"></div>
     <p style="margin-top:14px"><a class="link" href="#kas">Ben jij je briefje ook kwijt?</a></p>
   </section>
 
@@ -245,7 +243,6 @@
 
 </div></div>
 
-<footer><a href="#beheer" id="navLink">beheer</a></footer>
 
 <script type="module">
 // Firebase-gegevens hier invullen (zie LEESMIJ.md).
@@ -405,15 +402,6 @@ $("btnSend").addEventListener("click", async () => {
   } finally { $("btnSend").disabled = false; }
 });
 
-function renderMain(s) {
-  const a = analyse(s);
-  $("lijstIk").innerHTML = sorteer([...a.bekend].filter(n => !s.ingevuld.has(n))).map(n => `<option value="${esc(n)}">`).join("");
-  $("lijstTarget").innerHTML = sorteer([...a.bekend].filter(n => !s.getrokken.has(n))).map(n => `<option value="${esc(n)}">`).join("");
-  $("statusText").innerHTML = !s.aantal
-    ? `${s.ingevuld.size} ingevuld`
-    : a.compleet ? `<s>${s.aantal} van ${s.aantal}</s> iedereen heeft ingevuld` : `${s.ingevuld.size} van ${s.aantal} ingevuld`;
-}
-
 // ================= briefje kwijt =================
 let kasNaam = localStorage.getItem("santa-kwijt") || null;
 let kasPending = null;
@@ -464,8 +452,7 @@ function uitkomst(naam, s) {
   if (!s.aantal) return { wacht: "Het aantal deelnemers is nog niet ingesteld." };
   if (!a.compleet && a.ontbreekt === 0) return { fout: "Iedereen heeft ingevuld, maar er zit een typfout in een naam. Laat het even nakijken." };
   if (!a.compleet) {
-    const n = a.ontbreekt;
-    return { wacht: `Nog ${n} ${n === 1 ? "iemand moet" : "mensen moeten"} invullen (${s.ingevuld.size} van ${s.aantal}). Kom straks terug.` };
+    return { wacht: "Nog niet iedereen heeft ingevuld. Kom straks terug." };
   }
   if (!a.consistent) return { fout: "Er klopt iets niet. Laat het even nakijken." };
   const kand = a.nietGetrokken.filter(n => n !== naam);
@@ -587,7 +574,6 @@ function renderAdmin(s) {
     lijst("Briefje kwijt", sorteer(s.vergeten));
 }
 
-onChange(renderMain);
 onChange(renderKas);
 onChange(renderAdmin);
 if (loaded) listeners.forEach(fn => fn(state));
@@ -598,8 +584,6 @@ function route() {
   toon($("viewMain"), h !== "#beheer" && h !== "#kas");
   toon($("viewKas"), h === "#kas");
   toon($("viewAdmin"), h === "#beheer");
-  $("navLink").textContent = h === "#beheer" ? "terug" : "beheer";
-  $("navLink").href = h === "#beheer" ? "#" : "#beheer";
   if (h === "#beheer" && sessionStorage.getItem("santa-admin")) showAdmin();
   if (h === "#kas") renderKas(state);
   window.scrollTo(0, 0);
