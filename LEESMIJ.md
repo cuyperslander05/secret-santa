@@ -1,4 +1,4 @@
-# Secret Santa – wie heb ik ook alweer?
+# Secret Santa – er is iemand zijn briefje kwijt
 
 Een site waar iedereen ingeeft wie hij heeft getrokken. De naam die overblijft, is de persoon van wie zijn briefje kwijt is.
 
@@ -6,7 +6,7 @@ Een site waar iedereen ingeeft wie hij heeft getrokken. De naam die overblijft, 
 
 1. Jij stelt als beheerder in hoeveel mensen er meedoen (`…/#beheer`, pincode).
 2. Iedereen opent de gewone link en vult de zin aan: *"Ik ben … en ik heb … getrokken."*
-3. Kas krijgt een eigen link: `…/#kas`. Hij zegt daar één keer wie hij is en ziet een dichtgevouwen briefje.
+3. Wie zijn briefje kwijt is, krijgt een eigen link: `…/#kwijt`. Hij zegt daar één keer wie hij is en ziet een dichtgevouwen briefje.
    Zodra iedereen heeft ingevuld, kan hij het openvouwen en staat zijn naam erin.
 
 Op de beheerpagina zie je ondertussen wie er al ingevuld heeft, welke namen nog niet getrokken zijn, wie nog moet invullen en mogelijke typfouten.

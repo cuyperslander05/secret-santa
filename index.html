@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kas is zijn briefje kwijt</title>
-<meta name="description" content="Secret Santa: vul in wie jij getrokken hebt, dan weten we wie Kas heeft.">
+<title>Er is iemand zijn briefje kwijt</title>
+<meta name="description" content="Secret Santa: vul in wie jij getrokken hebt, dan vinden we het verloren briefje terug.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Kas is zijn briefje kwijt">
-<meta property="og:description" content="Secret Santa: vul in wie jij getrokken hebt, dan weten we wie Kas heeft.">
+<meta property="og:title" content="Er is iemand zijn briefje kwijt">
+<meta property="og:description" content="Secret Santa: vul in wie jij getrokken hebt, dan vinden we het verloren briefje terug.">
 <meta property="og:image" content="https://cuyperslander05.github.io/secret-santa/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -149,8 +149,8 @@
 
   <!-- ========== invullen ========== -->
   <section id="viewMain">
-    <h1>Kas is zijn <span class="rood">briefje</span> kwijt.</h1>
-    <p class="uitleg">Schrijf op wie jij getrokken hebt. De naam die op het einde overblijft, is die van Kas.
+    <h1>Er is iemand zijn <span class="rood">briefje</span> kwijt.</h1>
+    <p class="uitleg">Schrijf op wie jij getrokken hebt. De naam die op het einde overblijft, hoort bij het verloren briefje.
       Er wordt niet bijgehouden wie wie heeft, alleen welke namen al getrokken zijn.</p>
 
     <div id="formStep">
@@ -173,7 +173,7 @@
     <div id="formMsg" class="melding"></div>
 
     <div class="melding fout" id="statusText"></div>
-    <p style="margin-top:14px"><a class="link" href="#kas">Ben jij je briefje ook kwijt?</a></p>
+    <p style="margin-top:14px"><a class="link" href="#kwijt">Ben jij je briefje kwijt?</a></p>
   </section>
 
   <!-- ========== briefje kwijt ========== -->
@@ -220,7 +220,7 @@
 
     <div id="adminContent" class="verborgen">
       <div id="aantalSet" class="verborgen">
-        <p class="uitleg">Hoeveel mensen doen er mee? Kas en jezelf meegeteld. Dit kan maar één keer.</p>
+        <p class="uitleg">Hoeveel mensen doen er mee? Jezelf en wie zijn briefje kwijt is meegeteld. Dit kan maar één keer.</p>
         <input class="gewoon" type="number" id="aantalInput" min="3" max="100" placeholder="aantal" style="width:6ch">
         <button id="btnAantal">Opslaan</button>
       </div>
@@ -581,11 +581,12 @@ if (loaded) listeners.forEach(fn => fn(state));
 // ================= navigatie =================
 function route() {
   const h = location.hash;
-  toon($("viewMain"), h !== "#beheer" && h !== "#kas");
-  toon($("viewKas"), h === "#kas");
+  const kwijt = h === "#kwijt" || h === "#kas";
+  toon($("viewMain"), h !== "#beheer" && !kwijt);
+  toon($("viewKas"), kwijt);
   toon($("viewAdmin"), h === "#beheer");
   if (h === "#beheer" && sessionStorage.getItem("santa-admin")) showAdmin();
-  if (h === "#kas") renderKas(state);
+  if (kwijt) renderKas(state);
   window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", route);
