@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kas is zijn briefje kwijt</title>
+<meta name="description" content="Secret Santa: vul in wie jij getrokken hebt, dan weten we wie Kas heeft.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kas is zijn briefje kwijt">
+<meta property="og:description" content="Secret Santa: vul in wie jij getrokken hebt, dan weten we wie Kas heeft.">
+<meta property="og:image" content="https://cuyperslander05.github.io/secret-santa/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://cuyperslander05.github.io/secret-santa/">
+<meta name="theme-color" content="#3b4a3f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --tafel: #3b4a3f;
+    --papier: #fdfbf4;
+    --lijn: #dbe6ee;
+    --marge: #e7b3ad;
+    --inkt: #1f2a44;
+    --rood: #b1221c;
+    --grijs: #8a857b;
+    --hand: "Caveat", "Segoe Print", "Comic Sans MS", cursive;
+    --druk: Georgia, "Times New Roman", serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--inkt); font: 16px/1.5 var(--druk);
+    background: var(--tafel);
+    background-image: radial-gradient(rgba(255,255,255,.04) 1px, transparent 1px);
+    background-size: 6px 6px;
+    display: flex; flex-direction: column; align-items: center; padding: 40px 14px 30px;
+  }
+
+  /* het blad papier */
+  .blad-wrap { width: 100%; max-width: 480px; filter: drop-shadow(0 12px 18px rgba(0,0,0,.35)); transform: rotate(-.6deg); }
+  .blad {
+    position: relative; padding: 34px 26px 52px 54px;
+    background:
+      linear-gradient(90deg, transparent 38px, var(--marge) 38px 40px, transparent 40px),
+      repeating-linear-gradient(var(--papier) 0 33px, var(--lijn) 33px 34px);
+    background-color: var(--papier);
+    /* gescheurde onderrand */
+    -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+            mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+  }
+  .hand { font-family: var(--hand); }
+  h1 { font: 700 44px/1.05 var(--hand); margin: 0 0 14px; transform: rotate(-1.5deg); }
+  h1 .rood { color: var(--rood); }
+  p { margin: 0 0 12px; }
+  .uitleg { font-size: 15px; color: #444; }
+  .klein { font-size: 13px; color: var(--grijs); }
+
+  /* de zin met de invulvakjes */
+  .zin { font: 500 30px/2 var(--hand); margin: 22px 0 6px; }
+  .zin input {
+    font: 700 30px var(--hand); color: var(--rood); width: 7.5ch; padding: 0 4px;
+    border: 0; border-bottom: 2px dashed var(--inkt); background: transparent; outline: none;
+  }
+  .zin input:focus { border-bottom-style: solid; }
+  .zin input::placeholder { color: #c9c3b6; font-weight: 500; }
+  input.gewoon {
+    font: 700 28px var(--hand); color: var(--rood); width: 100%; padding: 0 4px;
+    border: 0; border-bottom: 2px dashed var(--inkt); background: transparent; outline: none;
+  }
+
+  button {
+    font: 700 24px var(--hand); cursor: pointer; margin-top: 14px; margin-right: 8px;
+    padding: 4px 20px 6px; color: var(--rood); background: transparent;
+    border: 2.5px solid var(--rood); border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+    transform: rotate(-1deg);
+  }
+  button:hover { background: var(--rood); color: var(--papier); }
+  button.stil { color: var(--inkt); border-color: var(--inkt); }
+  button.stil:hover { background: var(--inkt); color: var(--papier); }
+  button:disabled { opacity: .5; cursor: default; }
+
+  .melding { font: 500 23px/1.25 var(--hand); margin-top: 14px; }
+  .melding:empty { display: none; }
+  .melding.fout { color: var(--rood); }
+  .melding.goed { color: #2c6b3f; }
+  .melding.let-op { color: #8a5a00; }
+
+  .teller { font: 500 22px var(--hand); color: var(--grijs); margin-top: 26px; }
+  .teller s { color: var(--inkt); text-decoration-color: var(--rood); }
+
+  a { color: var(--inkt); }
+  .link { font: 500 21px var(--hand); }
+
+  /* het gevouwen briefje */
+  .briefje-plek { display: flex; justify-content: center; margin: 26px 0 8px; }
+  .briefje { position: relative; width: 260px; height: 190px; perspective: 900px; cursor: default; transition: transform .5s, margin .5s; }
+  .briefje.dicht { transform: translateY(-48px); margin-bottom: -36px; }
+  .briefje.klaar { cursor: pointer; }
+  .briefje.klaar.dicht:hover { transform: translateY(-52px) rotate(-1.5deg); }
+  .helft {
+    position: absolute; left: 0; width: 100%; height: 50%;
+    background: #fffef8; box-shadow: 0 2px 6px rgba(0,0,0,.25);
+  }
+  .onder { top: 50%; display: flex; align-items: flex-start; justify-content: center; }
+  .boven {
+    top: 0; transform-origin: bottom center; transform-style: preserve-3d;
+    transform: rotateX(-180deg); transition: transform 1.1s cubic-bezier(.4,.1,.3,1);
+    background: none; box-shadow: none; z-index: 2;
+  }
+  .briefje.open .boven { transform: rotateX(0); }
+  .kant { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: #fffef8; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; }
+  .kant.achter { transform: rotateX(180deg); align-items: center; padding: 0; background: #f6f1e4; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+  .briefje.open .kant.voor { box-shadow: 0 -1px 4px rgba(0,0,0,.15); }
+  .voor-tekst { font: 500 26px var(--hand); color: var(--inkt); }
+  .achter-tekst { font: 700 28px var(--hand); color: var(--inkt); transform: rotate(-3deg); text-align: center; line-height: 1.1; }
+  .achter-tekst small { display: block; font-size: 19px; font-weight: 500; color: var(--grijs); }
+  .naam { font: 700 54px/1 var(--hand); color: var(--rood); margin-top: 8px; }
+  .briefje:not(.klaar) .kant.achter { filter: grayscale(1); opacity: .75; }
+
+  footer { margin-top: 26px; }
+  footer a { color: rgba(255,255,255,.45); font-size: 13px; }
+
+  /* beheer */
+  .lijst-titel { font: 700 24px var(--hand); margin: 18px 0 0; }
+  .lijst { font: 500 23px/1.35 var(--hand); margin: 0; padding-left: 20px; }
+  .lijst .twijfel { color: #8a5a00; }
+  details { margin-top: 24px; font-size: 14px; }
+  summary { cursor: pointer; font: 700 22px var(--hand); }
+
+  .demo { max-width: 480px; width: 100%; color: #f2e6b8; font-size: 13px; margin-bottom: 14px; text-align: center; }
+  .verborgen { display: none !important; }
+
+  @media (max-width: 420px) {
+    .blad { padding: 28px 16px 48px 46px; }
+    .blad { background:
+      linear-gradient(90deg, transparent 32px, var(--marge) 32px 34px, transparent 34px),
+      repeating-linear-gradient(var(--papier) 0 33px, var(--lijn) 33px 34px); background-color: var(--papier); }
+    h1 { font-size: 38px; }
+    .zin, .zin input { font-size: 27px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .boven, .briefje { transition: none; } }
+</style>
+</head>
+<body>
+<div id="demoBanner" class="demo verborgen">Demo: Firebase is nog niet ingesteld, alles blijft in deze browser.</div>
+
+<div class="blad-wrap"><div class="blad">
+
+  <!-- ========== invullen ========== -->
+  <section id="viewMain">
+    <h1>Kas is zijn <span class="rood">briefje</span> kwijt.</h1>
+    <p class="uitleg">Schrijf op wie jij getrokken hebt. De naam die op het einde overblijft, is die van Kas.
+      Er wordt niet bijgehouden wie wie heeft, alleen welke namen al getrokken zijn.</p>
+
+    <div id="formStep">
+      <p class="zin">
+        Ik ben <input id="me" list="lijstIk" autocomplete="off" placeholder="naam" aria-label="Jouw naam">
+        en ik heb <input id="target" list="lijstTarget" autocomplete="off" placeholder="naam" aria-label="Wie je getrokken hebt">
+        getrokken.
+      </p>
+      <datalist id="lijstIk"></datalist>
+      <datalist id="lijstTarget"></datalist>
+      <button id="btnCheck">Klaar</button>
+    </div>
+
+    <div id="confirmStep" class="verborgen">
+      <p class="zin" id="confirmText"></p>
+      <div id="confirmWarn" class="melding let-op"></div>
+      <p class="klein">Achteraf aanpassen kan niet meer.</p>
+      <button class="stil" id="btnBack">Nee, toch niet</button>
+      <button id="btnSend">Ja, klopt</button>
+    </div>
+
+    <div id="formMsg" class="melding"></div>
+
+    <div class="teller" id="statusText">even laden...</div>
+    <p style="margin-top:14px"><a class="link" href="#kas">Ben jij je briefje ook kwijt?</a></p>
+  </section>
+
+  <!-- ========== briefje kwijt ========== -->
+  <section id="viewKas" class="verborgen">
+    <h1>Je <span class="rood">briefje</span> is terecht.</h1>
+
+    <div id="kasWie">
+      <p class="uitleg">Of toch bijna. Zeg eerst even wie je bent.</p>
+      <input class="gewoon" id="kasNaam" autocomplete="off" placeholder="jouw naam" aria-label="Jouw naam">
+      <button id="btnKasNaam">Dat ben ik</button>
+      <div id="kasMsg" class="melding"></div>
+    </div>
+
+    <div id="kasConfirm" class="verborgen">
+      <p class="zin" id="kasConfirmText"></p>
+      <button class="stil" id="btnKasTerug">Nee</button>
+      <button id="btnKasJa">Ja</button>
+    </div>
+
+    <div id="kasBriefje" class="verborgen">
+      <div class="briefje-plek">
+        <div class="briefje dicht" id="briefje" role="button" tabindex="0" aria-label="Briefje openvouwen">
+          <div class="helft onder"><div class="naam" id="briefjeNaam"></div></div>
+          <div class="helft boven">
+            <div class="kant voor"><div class="voor-tekst" id="briefjeVoor"></div></div>
+            <div class="kant achter"><div class="achter-tekst" id="briefjeAchter"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="melding" id="kasStatus"></div>
+      <p class="klein" style="margin-top:16px"><a href="#" id="kasAnder">Niet jij?</a></p>
+    </div>
+  </section>
+
+  <!-- ========== beheer ========== -->
+  <section id="viewAdmin" class="verborgen">
+    <h1>Beheer</h1>
+
+    <div id="pinCard">
+      <input class="gewoon" type="password" id="pin" inputmode="numeric" autocomplete="off" placeholder="pincode" aria-label="Pincode">
+      <button id="btnPin">Openen</button>
+      <div id="pinMsg" class="melding"></div>
+    </div>
+
+    <div id="adminContent" class="verborgen">
+      <div id="aantalSet" class="verborgen">
+        <p class="uitleg">Hoeveel mensen doen er mee? Kas en jezelf meegeteld. Dit kan maar één keer.</p>
+        <input class="gewoon" type="number" id="aantalInput" min="3" max="100" placeholder="aantal" style="width:6ch">
+        <button id="btnAantal">Opslaan</button>
+      </div>
+      <p class="zin" id="aantalShow" style="margin-top:0"></p>
+      <div id="aantalMsg" class="melding"></div>
+
+      <div id="diag" class="melding"></div>
+      <div id="lijsten"></div>
+
+      <details>
+        <summary>Fout rechtzetten</summary>
+        <p>Dat kan niet via de site, alleen in de Firebase-console: console.firebase.google.com, project openen,
+          Realtime Database, tab Data. Klap de lijst open en klik op het kruisje naast een naam.</p>
+        <p><b>Typfout</b> (bv. Lote in plaats van Lotte): wis Lote onder <i>getrokken</i> en voeg Lotte toe met waarde true.</p>
+        <p><b>Iemand moet opnieuw invullen</b>: wis zijn naam onder <i>ingevuld</i> (en <i>vergeten</i>) en de naam die hij onder <i>getrokken</i> zette.</p>
+      </details>
+      <button class="stil verborgen" id="btnDemoReset">Demo leegmaken</button>
+    </div>
+  </section>
+
+</div></div>
+
+<footer><a href="#beheer" id="navLink">beheer</a></footer>
+
+<script type="module">
+// Firebase-gegevens hier invullen (zie LEESMIJ.md).
+// Zolang apiKey "VUL_IN" is, werkt de site als demo in je eigen browser.
+const firebaseConfig = {
+  apiKey: "VUL_IN",
+  authDomain: "VUL_IN",
+  databaseURL: "VUL_IN",
+  projectId: "VUL_IN",
+  appId: "VUL_IN"
+};
+
+// hash van de pincode
+const PIN_HASH = "ecf12136cc47acb7e00d668e33faf80cfe9ebeccfd3e7e456e5299c63870d8a0";
+
+const DEMO = firebaseConfig.apiKey === "VUL_IN";
+const $ = id => document.getElementById(id);
+
+// --- opslag ---
+let state = { aantal: null, ingevuld: new Set(), getrokken: new Set(), vergeten: new Set() };
+let loaded = false;
+const listeners = [];
+const onChange = fn => listeners.push(fn);
+const emit = () => { loaded = true; listeners.forEach(fn => fn(state)); };
+const toSet = obj => new Set(Object.keys(obj || {}));
+
+let store;
+if (DEMO) {
+  const KEY = "santa-demo";
+  const read = () => JSON.parse(localStorage.getItem(KEY) || "{}");
+  const load = () => {
+    const d = read();
+    state = { aantal: d.aantal ?? null, ingevuld: toSet(d.ingevuld), getrokken: toSet(d.getrokken), vergeten: toSet(d.vergeten) };
+    emit();
+  };
+  window.addEventListener("storage", e => { if (e.key === KEY) load(); });
+  store = {
+    // zelfde regel als in Firebase: wat er al staat, mag niet overschreven worden
+    async update(paths) {
+      const d = read();
+      for (const p of Object.keys(paths)) {
+        const [lijst, naam] = p.split("/");
+        if (naam ? d[lijst]?.[naam] : d[lijst] != null) throw new Error("PERMISSION_DENIED");
+      }
+      for (const [p, v] of Object.entries(paths)) {
+        const [lijst, naam] = p.split("/");
+        if (naam) (d[lijst] ??= {})[naam] = v; else d[lijst] = v;
+      }
+      localStorage.setItem(KEY, JSON.stringify(d));
+      load();
+    },
+    reset() { localStorage.removeItem(KEY); localStorage.removeItem("santa-kwijt"); load(); }
+  };
+  $("demoBanner").classList.remove("verborgen");
+  $("btnDemoReset").classList.remove("verborgen");
+  load();
+} else {
+  const base = "https://www.gstatic.com/firebasejs/10.12.2/";
+  const { initializeApp } = await import(base + "firebase-app.js");
+  const { getDatabase, ref, onValue, update } = await import(base + "firebase-database.js");
+  const db = getDatabase(initializeApp(firebaseConfig));
+  const got = new Set();
+  for (const key of ["aantal", "ingevuld", "getrokken", "vergeten"]) {
+    onValue(ref(db, key), snap => {
+      const v = snap.val();
+      if (key === "aantal") state.aantal = v ?? null; else state[key] = toSet(v);
+      got.add(key);
+      if (got.size === 4) emit();
+    }, err => { $("statusText").textContent = "Kan de gegevens niet laden: " + err.message; });
+  }
+  store = { update: paths => update(ref(db), paths) };
+}
+
+// --- hulpjes ---
+// "  jan " -> "Jan", en tekens weg die Firebase niet lust
+function norm(s) {
+  return s.replace(/[.#$\[\]\/]/g, "").replace(/\s+/g, " ").trim().slice(0, 40)
+    .toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+}
+function lev(a, b) {
+  a = a.toLowerCase(); b = b.toLowerCase();
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+// bestaande naam die erg lijkt op deze (typfout?)
+function lijktOp(naam, namen) {
+  const max = naam.length <= 4 ? 1 : 2;
+  for (const n of namen) if (n !== naam && lev(n, naam) <= max) return n;
+  return null;
+}
+const esc = s => s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const sorteer = it => [...it].sort((a, b) => a.localeCompare(b, "nl"));
+const toon = (el, aan) => el.classList.toggle("verborgen", !aan);
+function msg(el, type, html) { el.className = "melding " + type; el.innerHTML = html; }
+function clearMsg(el) { el.className = "melding"; el.innerHTML = ""; }
+
+function analyse(s) {
+  const bekend = new Set([...s.ingevuld, ...s.getrokken]);
+  const nietGetrokken = sorteer([...s.ingevuld].filter(n => !s.getrokken.has(n)));
+  const getrokkenNietIngevuld = sorteer([...s.getrokken].filter(n => !s.ingevuld.has(n)));
+  const ontbreekt = s.aantal ? Math.max(0, s.aantal - s.ingevuld.size) : null;
+  const compleet = !!s.aantal && s.ingevuld.size >= s.aantal && getrokkenNietIngevuld.length === 0;
+  const consistent = !compleet || s.getrokken.size === s.ingevuld.size - s.vergeten.size;
+  return { bekend, nietGetrokken, getrokkenNietIngevuld, ontbreekt, compleet, consistent };
+}
+
+// ================= invullen =================
+let pending = null;
+
+$("btnCheck").addEventListener("click", () => {
+  clearMsg($("formMsg"));
+  if (!loaded) return msg($("formMsg"), "fout", "Nog even geduld, aan het laden.");
+  const me = norm($("me").value);
+  const target = norm($("target").value);
+  const s = state, a = analyse(s);
+
+  if (!me) return msg($("formMsg"), "fout", "Je bent je eigen naam vergeten.");
+  if (s.ingevuld.has(me)) return msg($("formMsg"), "fout", `${esc(me)} heeft al ingevuld. Ben jij dat niet? Zet er dan de eerste letter van je achternaam bij.`);
+  if (s.aantal && s.ingevuld.size >= s.aantal) return msg($("formMsg"), "fout", `Iedereen heeft al ingevuld. Vraag het even na.`);
+  if (!target) return msg($("formMsg"), "fout", "Wie heb je getrokken?");
+  if (target === me) return msg($("formMsg"), "fout", "Jezelf kan je niet getrokken hebben.");
+  if (s.getrokken.has(target)) return msg($("formMsg"), "fout", `Iemand anders heeft ${esc(target)} al ingevuld. Kijk je briefje nog eens na.`);
+
+  const warns = [];
+  const ikLijkt = lijktOp(me, a.bekend);
+  if (ikLijkt && !a.bekend.has(me)) warns.push(`Er staat al een ${esc(ikLijkt)} in de lijst. Ben jij dat? Schrijf het dan zo.`);
+  const tLijkt = lijktOp(target, a.bekend);
+  if (tLijkt && !a.bekend.has(target)) warns.push(`Bedoel je ${esc(tLijkt)}? Die staat al in de lijst.`);
+
+  pending = { me, target };
+  $("confirmText").innerHTML = `${esc(me)} heeft <span style="color:var(--rood)">${esc(target)}</span>. Klopt dat?`;
+  if (warns.length) msg($("confirmWarn"), "let-op", warns.join("<br>")); else clearMsg($("confirmWarn"));
+  toon($("formStep"), false);
+  toon($("confirmStep"), true);
+});
+
+$("btnBack").addEventListener("click", () => { toon($("confirmStep"), false); toon($("formStep"), true); });
+
+$("btnSend").addEventListener("click", async () => {
+  if (!pending) return;
+  const { me, target } = pending;
+  $("btnSend").disabled = true;
+  try {
+    await store.update({ ["ingevuld/" + me]: true, ["getrokken/" + target]: true }); // alles of niets
+    toon($("confirmStep"), false);
+    msg($("formMsg"), "goed", `Genoteerd. Bedankt, ${esc(me)}!`);
+    pending = null;
+  } catch (e) {
+    toon($("confirmStep"), false);
+    toon($("formStep"), true);
+    msg($("formMsg"), "fout", /PERMISSION/i.test(e.message)
+      ? "Dat lukte niet, iemand was je net voor met die naam. Kijk het na en probeer opnieuw."
+      : "Er ging iets mis: " + esc(e.message));
+  } finally { $("btnSend").disabled = false; }
+});
+
+function renderMain(s) {
+  const a = analyse(s);
+  $("lijstIk").innerHTML = sorteer([...a.bekend].filter(n => !s.ingevuld.has(n))).map(n => `<option value="${esc(n)}">`).join("");
+  $("lijstTarget").innerHTML = sorteer([...a.bekend].filter(n => !s.getrokken.has(n))).map(n => `<option value="${esc(n)}">`).join("");
+  $("statusText").innerHTML = !s.aantal
+    ? `${s.ingevuld.size} ingevuld`
+    : a.compleet ? `<s>${s.aantal} van ${s.aantal}</s> iedereen heeft ingevuld` : `${s.ingevuld.size} van ${s.aantal} ingevuld`;
+}
+
+// ================= briefje kwijt =================
+let kasNaam = localStorage.getItem("santa-kwijt") || null;
+let kasPending = null;
+
+$("btnKasNaam").addEventListener("click", () => {
+  clearMsg($("kasMsg"));
+  if (!loaded) return msg($("kasMsg"), "fout", "Nog even geduld, aan het laden.");
+  const naam = norm($("kasNaam").value);
+  const s = state;
+  if (!naam) return msg($("kasMsg"), "fout", "Hoe heet je?");
+  if (s.vergeten.has(naam)) { kiesKas(naam); return; }
+  if (s.ingevuld.has(naam)) return msg($("kasMsg"), "fout", `${esc(naam)} heeft al ingevuld wie hij heeft. Dan is je briefje toch niet kwijt?`);
+  if (s.aantal && s.ingevuld.size >= s.aantal) return msg($("kasMsg"), "fout", "Iedereen heeft al ingevuld. Vraag het even na.");
+  kasPending = naam;
+  $("kasConfirmText").innerHTML = `Jij bent ${esc(naam)} en je bent je briefje kwijt?`;
+  toon($("kasWie"), false);
+  toon($("kasConfirm"), true);
+});
+$("kasNaam").addEventListener("keydown", e => { if (e.key === "Enter") $("btnKasNaam").click(); });
+$("btnKasTerug").addEventListener("click", () => { toon($("kasConfirm"), false); toon($("kasWie"), true); });
+$("btnKasJa").addEventListener("click", async () => {
+  $("btnKasJa").disabled = true;
+  try {
+    await store.update({ ["ingevuld/" + kasPending]: true, ["vergeten/" + kasPending]: true });
+    toon($("kasConfirm"), false);
+    kiesKas(kasPending);
+  } catch (e) {
+    toon($("kasConfirm"), false); toon($("kasWie"), true);
+    msg($("kasMsg"), "fout", "Dat lukte niet: " + esc(e.message));
+  } finally { $("btnKasJa").disabled = false; }
+});
+$("kasAnder").addEventListener("click", e => {
+  e.preventDefault();
+  kasNaam = null; localStorage.removeItem("santa-kwijt");
+  $("briefje").classList.remove("open"); $("briefje").classList.add("dicht");
+  renderKas(state);
+});
+
+function kiesKas(naam) {
+  kasNaam = naam;
+  localStorage.setItem("santa-kwijt", naam);
+  renderKas(state);
+}
+
+// geeft de naam terug die op het briefje hoort, of een reden waarom dat (nog) niet kan
+function uitkomst(naam, s) {
+  const a = analyse(s);
+  if (!s.aantal) return { wacht: "Het aantal deelnemers is nog niet ingesteld." };
+  if (!a.compleet && a.ontbreekt === 0) return { fout: "Iedereen heeft ingevuld, maar er zit een typfout in een naam. Laat het even nakijken." };
+  if (!a.compleet) {
+    const n = a.ontbreekt;
+    return { wacht: `Nog ${n} ${n === 1 ? "iemand moet" : "mensen moeten"} invullen (${s.ingevuld.size} van ${s.aantal}). Kom straks terug.` };
+  }
+  if (!a.consistent) return { fout: "Er klopt iets niet. Laat het even nakijken." };
+  const kand = a.nietGetrokken.filter(n => n !== naam);
+  if (s.vergeten.size > 1 || kand.length !== 1) return { fout: "Er is meer dan één iemand zijn briefje kwijt, dus dit kan de site niet zeker zeggen." };
+  return { naam: kand[0] };
+}
+
+function renderKas(s) {
+  if (!loaded) return;
+  const geldig = kasNaam && s.vergeten.has(kasNaam);
+  if (!geldig) {
+    const bezig = !$("kasConfirm").classList.contains("verborgen");
+    toon($("kasWie"), !bezig);
+    toon($("kasBriefje"), false);
+    return;
+  }
+  toon($("kasWie"), false);
+  toon($("kasConfirm"), false);
+  toon($("kasBriefje"), true);
+  const u = uitkomst(kasNaam, s);
+  const b = $("briefje");
+  $("briefjeAchter").innerHTML = `voor ${esc(kasNaam)}<small>${u.naam ? "tik om open te vouwen" : "nog niet openen"}</small>`;
+  $("briefjeVoor").textContent = `${kasNaam}, jij hebt`;
+  $("briefjeNaam").textContent = u.naam || "";
+  b.classList.toggle("klaar", !!u.naam);
+  if (!u.naam) { b.classList.remove("open"); b.classList.add("dicht"); }
+  if (u.naam) msg($("kasStatus"), "goed", b.classList.contains("open") ? "Schrijf het deze keer ergens op." : "");
+  else msg($("kasStatus"), u.fout ? "fout" : "let-op", u.fout || u.wacht);
+}
+
+function vouwOpen() {
+  const b = $("briefje");
+  if (!b.classList.contains("klaar") || b.classList.contains("open")) return;
+  b.classList.remove("dicht");
+  b.classList.add("open");
+  setTimeout(() => msg($("kasStatus"), "goed", "Schrijf het deze keer ergens op."), 1100);
+}
+$("briefje").addEventListener("click", vouwOpen);
+$("briefje").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); vouwOpen(); } });
+
+// ================= beheer =================
+async function sha256(t) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+async function tryPin() {
+  if (await sha256("santa-pin:" + $("pin").value.trim()) === PIN_HASH) {
+    sessionStorage.setItem("santa-admin", "1");
+    showAdmin();
+  } else msg($("pinMsg"), "fout", "Verkeerde pincode.");
+}
+$("btnPin").addEventListener("click", tryPin);
+$("pin").addEventListener("keydown", e => { if (e.key === "Enter") tryPin(); });
+
+function showAdmin() {
+  toon($("pinCard"), false);
+  toon($("adminContent"), true);
+  if (loaded) renderAdmin(state);
+}
+
+$("btnAantal").addEventListener("click", async () => {
+  const n = parseInt($("aantalInput").value, 10);
+  if (!(n >= 3 && n <= 100)) return msg($("aantalMsg"), "fout", "Geef een getal tussen 3 en 100.");
+  if (n < state.ingevuld.size) return msg($("aantalMsg"), "fout", `Er hebben al ${state.ingevuld.size} mensen ingevuld.`);
+  try { await store.update({ aantal: n }); clearMsg($("aantalMsg")); }
+  catch (e) { msg($("aantalMsg"), "fout", "Lukte niet: " + esc(e.message)); }
+});
+$("btnDemoReset").addEventListener("click", () => { store.reset?.(); kasNaam = null; });
+
+function lijst(titel, namen, tags = {}) {
+  const items = namen.length
+    ? `<ul class="lijst">${namen.map(n => `<li${tags[n] ? ' class="twijfel"' : ""}>${esc(n)}${tags[n] ? ` <small>(${esc(tags[n])})</small>` : ""}</li>`).join("")}</ul>`
+    : `<p class="klein" style="margin-left:20px">niemand</p>`;
+  return `<p class="lijst-titel">${titel} (${namen.length})</p>${items}`;
+}
+
+function renderAdmin(s) {
+  if ($("adminContent").classList.contains("verborgen")) return;
+  const a = analyse(s);
+  toon($("aantalSet"), !s.aantal);
+  toon($("aantalShow"), !!s.aantal);
+  $("aantalShow").textContent = s.aantal ? `${s.ingevuld.size} van ${s.aantal} ingevuld` : "";
+
+  const tags = {};
+  for (const n of a.getrokkenNietIngevuld) {
+    const l = lijktOp(n, s.ingevuld);
+    if (l) tags[n] = `typfout voor ${l}?`;
+  }
+
+  const d = [];
+  if (!s.aantal) d.push(`Stel eerst het aantal deelnemers in, anders weet de site niet wanneer iedereen klaar is.`);
+  else if (a.ontbreekt > 0) {
+    let t = `Nog ${a.ontbreekt} ${a.ontbreekt === 1 ? "iemand moet" : "mensen moeten"} invullen.`;
+    if (a.getrokkenNietIngevuld.length) t += ` Daarvan weet je al: ${a.getrokkenNietIngevuld.map(esc).join(", ")}.`;
+    const onbekend = a.ontbreekt - a.getrokkenNietIngevuld.length;
+    if (onbekend > 0) t += ` ${onbekend === 1 ? "Eén iemand heeft" : onbekend + " mensen hebben"} nog niet ingevuld en ${onbekend === 1 ? "is" : "zijn"} ook nog door niemand getrokken.`;
+    else if (onbekend < 0) t += ` Er staan meer namen bij "getrokken, nog niet ingevuld" dan er mensen ontbreken: waarschijnlijk een typfout.`;
+    d.push(t);
+  } else if (a.getrokkenNietIngevuld.length) {
+    d.push(`Iedereen heeft ingevuld, maar ${a.getrokkenNietIngevuld.map(esc).join(", ")} staat bij getrokken en heeft zelf nooit ingevuld. Dat is een typfout, verbeter het in Firebase (zie onderaan).`);
+  }
+  if (s.vergeten.size === 0) d.push(`Nog niemand heeft gezegd dat hij zijn briefje kwijt is.`);
+  for (const v of sorteer(s.vergeten)) {
+    const u = uitkomst(v, s);
+    if (u.naam) { d.push(`<b>${esc(v)} heeft ${esc(u.naam)}.</b>`); continue; }
+    const kand = a.nietGetrokken.filter(n => n !== v);
+    const onbekend = s.aantal ? a.ontbreekt - a.getrokkenNietIngevuld.length : 0;
+    let t = `${esc(v)} heeft een van deze: <b>${kand.length ? kand.map(esc).join(", ") : "-"}</b>`;
+    if (onbekend > 0 || !s.aantal) t += `, of iemand die nog niet ingevuld heeft en nog door niemand getrokken is`;
+    d.push(t + ".");
+  }
+  if (a.compleet && !a.consistent) d.push(`Iedereen heeft ingevuld, maar het aantal getrokken namen klopt niet. Kijk de lijsten na.`);
+  $("diag").innerHTML = d.map(x => `<p>${x}</p>`).join("");
+
+  $("lijsten").innerHTML =
+    lijst("Ingevuld", sorteer(s.ingevuld)) +
+    lijst("Nog door niemand getrokken", a.nietGetrokken) +
+    lijst("Getrokken, maar zelf nog niet ingevuld", a.getrokkenNietIngevuld, tags) +
+    lijst("Briefje kwijt", sorteer(s.vergeten));
+}
+
+onChange(renderMain);
+onChange(renderKas);
+onChange(renderAdmin);
+if (loaded) listeners.forEach(fn => fn(state));
+
+// ================= navigatie =================
+function route() {
+  const h = location.hash;
+  toon($("viewMain"), h !== "#beheer" && h !== "#kas");
+  toon($("viewKas"), h === "#kas");
+  toon($("viewAdmin"), h === "#beheer");
+  $("navLink").textContent = h === "#beheer" ? "terug" : "beheer";
+  $("navLink").href = h === "#beheer" ? "#" : "#beheer";
+  if (h === "#beheer" && sessionStorage.getItem("santa-admin")) showAdmin();
+  if (h === "#kas") renderKas(state);
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>

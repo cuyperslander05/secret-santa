@@ -1,0 +1,32 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "aantal": {
+      ".read": true,
+      ".write": "!data.exists()",
+      ".validate": "newData.isNumber() && newData.val() >= 3 && newData.val() <= 100"
+    },
+    "ingevuld": {
+      ".read": true,
+      "$naam": {
+        ".write": "!data.exists()",
+        ".validate": "newData.val() === true && $naam.length <= 40"
+      }
+    },
+    "getrokken": {
+      ".read": true,
+      "$naam": {
+        ".write": "!data.exists()",
+        ".validate": "newData.val() === true && $naam.length <= 40"
+      }
+    },
+    "vergeten": {
+      ".read": true,
+      "$naam": {
+        ".write": "!data.exists()",
+        ".validate": "newData.val() === true && $naam.length <= 40 && newData.parent().parent().child('ingevuld').child($naam).val() === true"
+      }
+    }
+  }
+}
